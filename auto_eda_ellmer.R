@@ -8,6 +8,7 @@ if (!require(ellmer, quietly = TRUE)) {
   library(ellmer)
 }
 library(tidyverse) # For data manipulation and visualization
+library(ellmer) # For data manipulation and visualization
 
 # Get all installed packages on the system
 get_installed_packages <- function() {
@@ -95,35 +96,25 @@ clean_code <- function(raw_response) {
 }
 
 # Helper function to send prompts to LLMs using Ellmer
-send_to_llm <- function(prompt, model = "claude") {
-  # Create appropriate chat interface based on model selection
+send_to_llm <- function(prompt, model = "llama3.2") {
   if (model == "claude") {
-    # Use chat_anthropic from ellmer (chat_claude is deprecated)
     chat <- chat_anthropic(echo = "none")
   } else if (model %in% c("gpt-4o", "gpt-4", "gpt-3.5-turbo")) {
-    # Use chat_openai from ellmer
     chat <- chat_openai(model = model, echo = "none")
-  } else if (model == "gemini") {
-    # Use chat_gemini from ellmer
-    chat <- chat_gemini(echo = "none")
-  } else if (model == "ollama") {
-    # Use chat_ollama for local models
-    chat <- chat_ollama(echo = "none")
   } else {
-    # Default to Claude
-    warning(paste("Unknown model:", model, "- defaulting to Claude"))
-    chat <- chat_anthropic(echo = "none")
+    # Treat everything else as an Ollama model name
+    chat <- chat_ollama(
+      model = model,
+      echo = "none"
+    )
   }
 
-  # Send the prompt and get response
-  # Ellmer returns the response directly from the chat method
   response <- chat$chat(prompt)
-
   return(response)
 }
 
 # Generate an analysis plan based on the dataset structure
-generate_eda_plan <- function(data_summary, model = "claude") {
+generate_eda_plan <- function(data_summary, model = "ollama") {
   prompt <- stringr::str_c(
     "Based on this dataset summary:\n",
     data_summary,
@@ -140,7 +131,7 @@ generate_analysis_code <- function(
   task,
   data_name,
   previous_error = NULL,
-  model = "claude",
+  model = "ollama",
   installed_packages = NULL
 ) {
   package_info <- if (
@@ -292,12 +283,21 @@ create_summary_report <- function(
 auto_eda_ellmer <- function(
   data,
   max_attempts = 3,
-  generation_model = "claude",
-  review_model = "gpt-4o",
+  generation_model = "llama3.2",
+  review_model = "llama3.1:8b",
   output_dir = NULL,
   debug = FALSE,
   auto_install = TRUE
 ) {
+  #auto_eda_ellmer <- function(
+  #  data,
+  #  max_attempts = 3,
+  #  generation_model = "claude",
+  #  review_model = "gpt-4o",
+  #  output_dir = NULL,
+  #  debug = FALSE,
+  #  auto_install = TRUE
+  #)
   cat("🔍 Starting Automated Exploratory Data Analysis (Ellmer version)\n")
   cat(
     "Using",
@@ -477,16 +477,16 @@ auto_eda_ellmer <- function(
 }
 
 # Demo function to showcase the auto-EDA capabilities using Ellmer
-demo_auto_eda_ellmer <- function() {
-  cat("Demo: Running auto-EDA on mtcars dataset using Ellmer\n")
-  cat(stringr::str_dup("=", 50), "\n\n")
-
-  # Run auto-EDA with Ellmer
-  # This demonstrates the multi-model approach using Ellmer:
-  # - Claude generates creative analysis code
-  # - GPT-4 reviews for safety and correctness
-  auto_eda_ellmer(mtcars, generation_model = "claude", review_model = "gpt-4o")
-}
+#demo_auto_eda_ellmer <- function() {
+#  cat("Demo: Running auto-EDA on mtcars dataset using Ellmer\n")
+#  cat(stringr::str_dup("=", 50), "\n\n")
+#
+#  # Run auto-EDA with Ellmer
+#  # This demonstrates the multi-model approach using Ellmer:
+#  # - Claude generates creative analysis code
+#  # - GPT-4 reviews for safety and correctness
+#  auto_eda_ellmer(mtcars, generation_model = "claude", review_model = "gpt-4o")
+#}
 
 # Print helpful messages when the script is sourced
 cat("Auto-EDA script (Ellmer version) loaded successfully!\n")

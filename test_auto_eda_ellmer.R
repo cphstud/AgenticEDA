@@ -16,6 +16,32 @@ cat("Testing auto_eda with iris dataset using Ellmer\n")
 
 # You can test with different model combinations
 # Using chat_claude() and chat_openai() from ellmer package
+data("mtcars")
+auto_eda_ellmer(
+  iris,
+  max_attempts = 2,
+  generation_model = "qwen2.5:7b",
+  review_model = "llama3.1:8b"
+)
+auto_eda_ellmer(
+  iris,
+  max_attempts = 2,
+  generation_model = "llama3.2",
+  review_model = "llama3.2"
+)
+auto_eda_ellmer(
+  iris,
+  max_attempts = 2,
+  generation_model = "llama3.2:latest",
+  review_model = "llama3.2:latest"
+)
+
+auto_eda_ellmer(
+  iris,
+  max_attempts = 2,
+  generation_model = chat_ollama("llama3.2:latest"),
+  review_model = chat_ollama("llama3.2:latest")
+)
 auto_eda_ellmer(
   iris,
   max_attempts = 2,
